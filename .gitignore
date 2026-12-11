@@ -181,5 +181,8 @@ data/**
 # Local preview server config
 .claude/launch.json
 
-# Generated API docs (`invoke dev.docs`)
+# Generated docs: API reference (`invoke docs.api`), guide website (`invoke docs.build`)
+# and the copy of the dashboards the website serves
 docs/api/
+docs/site/
+docs/guide/dashboards/

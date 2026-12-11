@@ -4,7 +4,7 @@
 
 [tool.poetry]
 name = "computer-vision"
-version = "0.1.0"
+version = "0.2.0"
 description = "Computer vision projects with Machine Learning"
 authors = ["Juan Quintana"]
 readme = "README.md"
@@ -39,6 +39,7 @@ pdoc = ">=8.0.0,<15.0.0"
 interrogate = "^1.7.0"
 ipykernel = "^6.29.4"
 nbformat = "^5.10.4"
+mkdocs-material = "^9.8.2"
 
 [tool.poetry.group.tests.dependencies]
 pytest = "^9.0.0"
