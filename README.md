@@ -166,6 +166,7 @@ versión necesita NumPy 1.x, lo que a su vez limita pyarrow a versiones anterior
 │   └── settings.py    # valores del .env
 ├── tasks/             # tareas de invoke
 ├── tests/             # pytest
+├── TODO.md            # capítulos pendientes
 └── mkdocs.yml         # configuración de la web de la guía
 ```
 

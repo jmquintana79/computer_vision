@@ -1,6 +1,10 @@
 # CLAUDE.md
 
-Guía para Claude Code en este repositorio. Lee `README.md` antes de empezar una tarea.
+Guía para Claude Code en este repositorio. Lee `README.md` y `TODO.md` antes de empezar una tarea.
+
+`TODO.md` lista los capítulos pendientes con una breve explicación. Mantenlo al día sin que el
+usuario lo pida: cuando un capítulo (o una tarea de la lista) quede terminado, elimínalo de
+`TODO.md` en el mismo commit.
 
 ## Proyecto
 
