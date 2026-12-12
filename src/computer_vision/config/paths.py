@@ -26,11 +26,32 @@ PROCESSED_DIR: Path = DATA_DIR / "processed"
 # Trained models and their artifacts
 MODELS_DIR: Path = DATA_DIR / "models"
 
-# Generated HTML dashboards
+# Metrics, training histories and predictions of every experiment, one folder per chapter
+RESULTS_DIR: Path = DATA_DIR / "results"
+
+# Oxford-IIIT Pet dataset (37 cat and dog breeds), used in chapter 1
+PETS_DIR: Path = RAW_DIR / "oxford_pets"
+
+# Generated HTML dashboards, one per chapter
 DASHBOARDS_DIR: Path = ROOT_DIR / "dashboards"
+
+# Chapter slugs: the name of the guide page, the dashboard and the results folder
+CHAPTER_01: str = "01_clasificacion"
+
+
+def results_dir(chapter: str) -> Path:
+    """Return the results folder of a chapter (not created).
+
+    Args:
+        chapter: Chapter slug, e.g. ``CHAPTER_01``.
+
+    Returns:
+        Path of the folder holding the chapter's experiment results.
+    """
+    return RESULTS_DIR / chapter
 
 
 def ensure_data_dirs() -> None:
     """Create the data folders if they do not exist yet."""
-    for path in (RAW_DIR, INTERIM_DIR, PROCESSED_DIR, MODELS_DIR):
+    for path in (RAW_DIR, INTERIM_DIR, PROCESSED_DIR, MODELS_DIR, RESULTS_DIR):
         path.mkdir(parents=True, exist_ok=True)

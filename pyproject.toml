@@ -4,7 +4,7 @@
 
 [tool.poetry]
 name = "computer-vision"
-version = "0.2.0"
+version = "0.3.0"
 description = "Computer vision projects with Machine Learning"
 authors = ["Juan Quintana"]
 readme = "README.md"
@@ -22,14 +22,18 @@ computer-vision = "computer_vision.scripts:main"
 python = "~3.11"
 setuptools = ">=71.1.0"
 python-dotenv = "*"
-numpy = "*"
 scipy = "*"
 pandas = "*"
 scikit-learn = "*"
-pyarrow = "*"
 matplotlib = "*"
 seaborn = "*"
 invoke = "^2.2.0"
+# PyTorch publishes no macOS x86_64 (Intel) wheels after 2.2.2. That version is built against
+# NumPy 1.x, which in turn caps pyarrow (22 and later need NumPy 2)
+torch = "2.2.2"
+torchvision = "0.17.2"
+numpy = "<2"
+pyarrow = "<22"
 
 [tool.poetry.group.dev.dependencies]
 mypy = "^1.10.1"
@@ -40,6 +44,8 @@ interrogate = "^1.7.0"
 ipykernel = "^6.29.4"
 nbformat = "^5.10.4"
 mkdocs-material = "^9.8.2"
+mkdocs-jupyter = "<0.27"
+nbclient = "^0.11.0"
 
 [tool.poetry.group.tests.dependencies]
 pytest = "^9.0.0"
@@ -62,8 +68,9 @@ check_untyped_defs = true
 ignore_missing_imports = true
 
 [tool.pytest.ini_options]
-addopts = "--verbosity=2"
+addopts = "--verbosity=2 -m 'not slow'"
 pythonpath = ["src"]
+markers = ["slow: real data and pretrained weights (network, minutes); run with `invoke dev.test --slow`"]
 
 [tool.ruff]
 fix = true

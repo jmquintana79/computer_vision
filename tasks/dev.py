@@ -29,10 +29,12 @@ TYPED_SOURCES = "src tasks"
 # %% TASKS
 
 
-@task
-def test(ctx: Context) -> None:
-    """Run the test suite (no network access needed)."""
-    ctx.run(f"{RUN} pytest")
+@task(help={"slow": "Also run the slow tests on real data and pretrained weights (network)."})
+def test(ctx: Context, slow: bool = False) -> None:
+    """Run the test suite (by default fast and without network access)."""
+    # The slow tests are deselected in pyproject.toml; an empty marker expression selects all
+    markers = ' -m ""' if slow else ""
+    ctx.run(f"{RUN} pytest{markers}")
 
 
 @task

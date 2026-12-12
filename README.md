@@ -98,7 +98,7 @@ dashboard con los resultados del modelo entrenado.
 
 | # | Capítulo | Estado |
 | --- | --- | --- |
-| 1 | [Clasificación de imágenes](docs/guide/01_clasificacion.md) | pendiente |
+| 1 | [Clasificación de imágenes](docs/guide/01_clasificacion/index.md) | teoría y ejemplo |
 | 2 | [Clasificación multietiqueta y de grano fino](docs/guide/02_multietiqueta.md) | pendiente |
 | 3 | [Localización de un objeto](docs/guide/03_localizacion.md) | pendiente |
 | 4 | [Detección de objetos](docs/guide/04_deteccion.md) | pendiente |
@@ -114,17 +114,18 @@ dashboard con los resultados del modelo entrenado.
 
 ## Documentación
 
-Tres piezas separadas:
+Cuatro piezas separadas:
 
 | Carpeta | Contenido | Cómo se genera |
 | --- | --- | --- |
-| `docs/guide/` | La guía: teoría y explicación de cada caso, en Markdown | se escribe a mano |
+| `docs/guide/` | La guía: teoría y explicación de cada caso, en Markdown. Los fragmentos de código se incluyen desde `src/` | se escribe a mano |
+| `notebooks/` | Un notebook ejecutado por caso, con la ejecución paso a paso | se ejecuta y se guarda con sus salidas |
 | `dashboards/` | Un HTML por caso con los resultados del modelo (métricas, curvas, ejemplos) | desde el código |
 | `docs/api/` | Referencia del código a partir de los docstrings | `invoke docs.api` (pdoc) |
 
 `invoke docs.build` genera la web de la guía con MkDocs Material en `docs/site/` e incluye los
-dashboards, de modo que cada capítulo enlaza a sus resultados. `docs/site/` y `docs/api/` no se
-versionan.
+notebooks y los dashboards, de modo que cada capítulo enlaza a su ejecución y a sus resultados.
+`docs/site/` y `docs/api/` no se versionan.
 
 ## Instalación
 
@@ -136,24 +137,29 @@ source .venv/bin/activate
 computer-vision init        # crea las carpetas de datos
 ```
 
+PyTorch está fijado en la 2.2.2, la última versión publicada para Mac con procesador Intel. Esa
+versión necesita NumPy 1.x, lo que a su vez limita pyarrow a versiones anteriores a la 22.
+
 ## Estructura
 
 ```
 ├── dashboards/        # dashboards HTML de resultados, uno por caso
 ├── data/              # no se versiona
-│   ├── raw/           # datos originales, nunca se modifican
+│   ├── raw/           # datos originales, nunca se modifican (p. ej. oxford_pets/)
 │   ├── interim/       # transformaciones intermedias
 │   ├── processed/     # datasets finales para entrenar
-│   └── models/        # modelos entrenados
+│   ├── models/        # modelos entrenados
+│   └── results/       # métricas, curvas y predicciones de cada capítulo
 ├── docs/
-│   ├── guide/         # la guía en Markdown (fuente de la web)
+│   ├── guide/         # la guía en Markdown (fuente de la web), una carpeta o archivo por capítulo
 │   ├── api/           # referencia del código (generada, no se versiona)
 │   └── site/          # web de la guía (generada, no se versiona)
-├── notebooks/         # exploración
+├── notebooks/         # un notebook ejecutado por capítulo
 ├── src/computer_vision/
 │   ├── config/        # rutas y configuración estática
 │   ├── data/          # carga de datos y construcción de datasets
-│   ├── models/        # modelos
+│   ├── models/        # modelos y bucles de entrenamiento
+│   ├── experiments/   # experimentos de cada capítulo y sus resultados
 │   ├── evaluation/    # métricas y validación
 │   ├── visualization/ # gráficos y dashboards
 │   ├── scripts.py     # línea de comandos (`computer-vision`)
@@ -173,16 +179,20 @@ computer-vision init        # crea las carpetas de datos
 | mypy | comprobación de tipos (modo estricto) |
 | pytest | tests |
 | pdoc | referencia del código (docstrings estilo Google) |
-| MkDocs Material | web de la guía |
+| MkDocs Material + mkdocs-jupyter | web de la guía, con los notebooks |
 | commitizen | Conventional Commits y versionado |
 | interrogate | cobertura de docstrings |
 
 ```bash
-invoke dev.all          # formato, lint, mypy, pytest, API y web de la guía: antes de cada commit
-invoke dev.test
-invoke docs.serve       # web de la guía en local, se recarga al editar
-invoke docs.build       # genera la web en docs/site/
-invoke docs.api         # referencia del código en docs/api/ (--serve para verla en vivo)
+invoke classification.run   # capítulo 1: entrena y evalúa, guarda resultados y genera el dashboard
+invoke dashboards.build     # regenera los dashboards desde los resultados guardados
+invoke dashboards.open      # abre los dashboards en el navegador
+invoke dev.all              # formato, lint, mypy, pytest, API y web de la guía: antes de cada commit
+invoke dev.test             # tests rápidos, sin red
+invoke dev.test --slow      # además, las pruebas con datos reales y pesos preentrenados
+invoke docs.serve           # web de la guía en local, se recarga al editar
+invoke docs.build           # genera la web en docs/site/
+invoke docs.api             # referencia del código en docs/api/ (--serve para verla en vivo)
 ```
 
 ## Versiones
@@ -191,3 +201,4 @@ invoke docs.api         # referencia del código en docs/api/ (--serve para verl
 | --- | --- |
 | 0.1.0 | Esqueleto del proyecto |
 | 0.2.0 | Introducción teórica, estructura de la guía (MkDocs) y documentación en español |
+| 0.3.0 | Capítulo 1: teoría (con fine-tuning) y ejemplo ResNet-18 frente a ViT-B/16 con transfer learning, notebook y dashboard |

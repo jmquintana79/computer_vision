@@ -10,7 +10,7 @@ def test_root_holds_pyproject() -> None:
 
 
 def test_ensure_data_dirs(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
-    for name in ("RAW_DIR", "INTERIM_DIR", "PROCESSED_DIR", "MODELS_DIR"):
+    for name in ("RAW_DIR", "INTERIM_DIR", "PROCESSED_DIR", "MODELS_DIR", "RESULTS_DIR"):
         monkeypatch.setattr(paths, name, tmp_path / name.lower())
     paths.ensure_data_dirs()
     assert sorted(p.name for p in tmp_path.iterdir()) == [
@@ -18,4 +18,5 @@ def test_ensure_data_dirs(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> No
         "models_dir",
         "processed_dir",
         "raw_dir",
+        "results_dir",
     ]

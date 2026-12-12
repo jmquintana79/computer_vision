@@ -15,7 +15,7 @@ PyTorch (nivel 1) y el *transfer learning* es la base de todo lo demás.
 
 | # | Capítulo | Estado |
 | --- | --- | --- |
-| 1 | [Clasificación de imágenes](01_clasificacion.md) | pendiente |
+| 1 | [Clasificación de imágenes](01_clasificacion/index.md) | teoría y ejemplo |
 | 2 | [Clasificación multietiqueta y de grano fino](02_multietiqueta.md) | pendiente |
 | 3 | [Localización de un objeto](03_localizacion.md) | pendiente |
 | 4 | [Detección de objetos](04_deteccion.md) | pendiente |

@@ -2,8 +2,9 @@
 
 Examples::
 
+    invoke dashboards.build                 # from the saved results of every chapter
     invoke dashboards.open
-    invoke dashboards.open --name metrics
+    invoke dashboards.open --name 01_clasificacion
 """
 
 # %% IMPORTS
@@ -15,6 +16,12 @@ from invoke.tasks import task
 DASHBOARDS_DIR = "dashboards"
 
 # %% TASKS
+
+
+@task
+def build(ctx: Context) -> None:
+    """Build the dashboards from the saved experiment results (no training)."""
+    ctx.run("poetry run computer-vision dashboards")
 
 
 # Exposed as "dashboards.open"; the function name avoids shadowing the builtin

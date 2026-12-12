@@ -19,10 +19,12 @@ from invoke.tasks import task
 # Every task runs inside the Poetry virtual environment
 RUN = "poetry run"
 
-# Generated dashboards and the folder of the guide where they are copied, so the website
-# serves them next to the chapters (the copy is not versioned, see .gitignore)
+# Generated dashboards and executed notebooks live outside the guide; they are copied into it so
+# the website serves them next to the chapters (the copies are not versioned, see .gitignore)
+GUIDE_DIR = Path("docs/guide")
 DASHBOARDS_DIR = Path("dashboards")
-GUIDE_DASHBOARDS_DIR = Path("docs/guide/dashboards")
+GUIDE_DASHBOARDS_DIR = GUIDE_DIR / "dashboards"
+NOTEBOOKS_DIR = Path("notebooks")
 
 # Package documented by pdoc and the folder where the HTML reference is written
 API_PACKAGE = "computer_vision"
@@ -35,12 +37,20 @@ API_OPTIONS = "--docformat google --math"
 # %% HELPERS
 
 
-def _copy_dashboards() -> None:
-    """Replace the guide's copy of the dashboards with the current ones."""
+def _copy_generated() -> None:
+    """Copy the current dashboards and chapter notebooks into the guide.
+
+    ``notebooks/<chapter>.ipynb`` becomes ``docs/guide/<chapter>/notebook.ipynb`` for every
+    chapter written as a folder.
+    """
     shutil.rmtree(GUIDE_DASHBOARDS_DIR, ignore_errors=True)
     GUIDE_DASHBOARDS_DIR.mkdir(parents=True)
     for dashboard in sorted(DASHBOARDS_DIR.glob("*.html")):
         shutil.copy2(dashboard, GUIDE_DASHBOARDS_DIR / dashboard.name)
+    for notebook in sorted(NOTEBOOKS_DIR.glob("*.ipynb")):
+        chapter_dir = GUIDE_DIR / notebook.stem
+        if chapter_dir.is_dir():
+            shutil.copy2(notebook, chapter_dir / "notebook.ipynb")
 
 
 # %% TASKS
@@ -49,15 +59,26 @@ def _copy_dashboards() -> None:
 @task
 def build(ctx: Context) -> None:
     """Build the guide website in docs/site/ (strict: broken links fail)."""
-    _copy_dashboards()
+    _copy_generated()
     ctx.run(f"{RUN} mkdocs build --strict")
 
 
 @task
 def serve(ctx: Context) -> None:
     """Serve the guide website locally and open it, reloading on every edit."""
-    _copy_dashboards()
+    _copy_generated()
     ctx.run(f"{RUN} mkdocs serve --open")
+
+
+@task(help={"name": "Notebook to run (file name without .ipynb) or all (default)."})
+def notebooks(ctx: Context, name: str = "all") -> None:
+    """Execute the chapter notebooks in place, storing their new outputs.
+
+    Run it after changing the code they import or after a new experiment run: the guide shows
+    the stored outputs and never executes them.
+    """
+    paths = f"{NOTEBOOKS_DIR}/*.ipynb" if name == "all" else f"{NOTEBOOKS_DIR}/{name}.ipynb"
+    ctx.run(f"{RUN} jupyter nbconvert --to notebook --execute --inplace {paths}")
 
 
 @task(help={"serve": "Start a live API reference server and open it in the browser instead."})

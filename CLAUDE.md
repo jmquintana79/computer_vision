@@ -9,14 +9,23 @@ por aplicación, de menor a mayor complejidad (lista en el README), con código,
 
 - Paquete: `src/computer_vision/` · tareas: `tasks/` (invoke) · tests: `tests/` (pytest).
 - Python `~3.11`, Poetry 1.8, entorno virtual en `.venv` (`source .venv/bin/activate`).
-- Documentación en tres piezas:
-    - `docs/guide/`: la guía en Markdown, un archivo por capítulo (`NN_slug.md`). Es la fuente de
-      la web de MkDocs Material (`mkdocs.yml`, `invoke docs.build` genera `docs/site/`).
-    - `dashboards/`: un HTML por capítulo (`NN_slug.html`) con los resultados del modelo, generado
-      desde el código. `invoke docs.build` los copia a `docs/guide/dashboards/` para la web.
+- Documentación en cuatro piezas:
+    - `docs/guide/`: la guía en Markdown. Es la fuente de la web de MkDocs Material
+      (`mkdocs.yml`, `invoke docs.build` genera `docs/site/`). Un capítulo pendiente es un archivo
+      (`NN_slug.md`); uno con ejemplo es una carpeta `NN_slug/` con `index.md`, `teoria.md`,
+      `implementacion.md` y `resultados.md`, más el notebook copiado (ver `nav` en `mkdocs.yml`).
+    - `notebooks/NN_slug.ipynb`: la ejecución paso a paso, guardada con sus salidas. Importa el
+      código de `src/`, no lo duplica. `invoke docs.build` lo copia como
+      `docs/guide/NN_slug/notebook.ipynb`.
+    - `dashboards/NN_slug.html`: los resultados del modelo, generados desde
+      `data/results/NN_slug/` (`invoke dashboards.build`). Se versionan.
     - `docs/api/`: referencia del código generada con pdoc (`invoke docs.api`).
-- No se versionan: `data/` (salvo los `.gitkeep`), `docs/api/`, `docs/site/` y
-  `docs/guide/dashboards/`.
+- Los fragmentos de código de la guía se incluyen desde `src/` con `pymdownx.snippets`
+  (`--8<-- "src/...py:seccion"`), delimitados en el código por comentarios
+  `# --8<-- [start:seccion]` y `# --8<-- [end:seccion]`. No los borres sin revisar la guía: un
+  fragmento que falta rompe `invoke docs.build`.
+- No se versionan: `data/` (salvo los `.gitkeep`), `docs/api/`, `docs/site/`,
+  `docs/guide/dashboards/` y `docs/guide/*/notebook.ipynb`.
 
 ## Trabajo con el usuario
 
@@ -47,7 +56,9 @@ invoke dev.all      # formato, lint, mypy, pytest, API y web de la guía: antes 
 invoke docs.serve   # web de la guía en local
 ```
 
-Los tests no deben necesitar red (simula las descargas, usa datos sintéticos pequeños).
+Los tests no deben necesitar red (simula las descargas, usa datos sintéticos pequeños y modelos con
+`pretrained=False`). Las pruebas con datos reales o pesos preentrenados llevan
+`@pytest.mark.slow` y solo se lanzan con `invoke dev.test --slow`.
 
 ## Versiones
 
@@ -58,4 +69,7 @@ Los tests no deben necesitar red (simula las descargas, usa datos sintéticos pe
 ## Detalles
 
 - La shell es bash 3.2: mantén los comandos simples.
+- El equipo es un Mac Intel sin GPU NVIDIA: todo se entrena en CPU. PyTorch está fijado en 2.2.2
+  (la última con binarios para macOS x86_64), que exige `numpy<2` y por tanto `pyarrow<22`. No
+  subas esas versiones.
 - Poetry 1.8.3 necesita `pkginfo>=1.12,<2` en su propio entorno para leer paquetes recientes.

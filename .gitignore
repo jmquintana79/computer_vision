@@ -182,7 +182,8 @@ data/**
 .claude/launch.json
 
 # Generated docs: API reference (`invoke docs.api`), guide website (`invoke docs.build`)
-# and the copy of the dashboards the website serves
+# and the copies of the dashboards and notebooks the website serves
 docs/api/
 docs/site/
 docs/guide/dashboards/
+docs/guide/*/notebook.ipynb
